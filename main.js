@@ -5,9 +5,9 @@
 
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, ScrollHandle, InputState, Input } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, props, closeOverlay, checking } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, hc, theme, shared, setShared, watchFolder, window, layout, props, closeOverlay, checking, nextCommand } from "herdr";
 
-import { spaceKey, spaceName, migrateGroups, collectProjects, saveGroup, selectedKeys, toggleProject, projectSpaces } from "./projects.js";
+import { spaceKey, spaceName, migrateGroups, collectProjects, saveGroup, selectedKeys, toggleProject, projectSpaces, adjacentSpace } from "./projects.js";
 
 function find(node, id) {
   if (node?.id === id) return node;
@@ -113,6 +113,19 @@ export default class Spaces extends View {
     } catch { this.reconnecting = {}; }
     try { this.folded = new Set(JSON.parse(localStorage.getItem("machines.folded") ?? "[]")); } catch { this.folded = new Set(); }
     if (checking()) return;
+    cx.spawn(async cx => {
+      for (;;) {
+        const command = await nextCommand();
+        if (command === "next" || command === "prev") {
+          const sp = spaces();
+          const projects = collectProjects(sp, migrateGroups(shared("project-filter.groups") ?? [], sp));
+          const selected = selectedKeys(shared("project-filter.selected")).filter(key => projects.has(key));
+          const id = adjacentSpace(sp, projectSpaces(projects, selected), command === "next" ? 1 : -1);
+          if (id !== null) run("space.select", { id });
+        }
+        cx.notify();
+      }
+    });
     this.refreshMachines(cx);
     cx.timer.every(15000, cx => this.refreshMachines(cx));
     // Refresh only when the refs could have changed (see `due`).

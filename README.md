@@ -32,3 +32,15 @@ git -C ~/.config/herdr-app/mods/project-spaces pull
 ## License
 
 See [LICENSE](LICENSE).
+
+## Keyboard navigation
+
+To cycle through spaces in the selected projects, set these bindings in
+`~/.config/herdr-app/keys.json` under `global`:
+
+```json
+"cmd-alt-]": "project-spaces.next",
+"cmd-alt-[": "project-spaces.prev"
+```
+
+These commands require the project-spaces mod to be shown in the current layout.

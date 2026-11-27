@@ -44,3 +44,12 @@ export function projectSpaces(projects, selected) {
   if (!selected.length) return null;
   return [...new Set(selected.flatMap(key => projects.get(key)?.ids ?? []))];
 }
+
+// Keep keyboard navigation in the same order as spaces(), wrapping at either end.
+export function adjacentSpace(spaces, visible, direction) {
+  const allowed = visible === null ? spaces : spaces.filter(s => visible.includes(s.id));
+  if (!allowed.length) return null;
+  const index = allowed.findIndex(s => s.active);
+  if (index === -1) return allowed[direction > 0 ? 0 : allowed.length - 1].id;
+  return allowed[(index + direction + allowed.length) % allowed.length].id;
+}
