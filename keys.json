@@ -1,0 +1,6 @@
+{
+  "global": {
+    "cmd-alt-]": "project-spaces.next",
+    "cmd-alt-[": "project-spaces.prev"
+  }
+}
